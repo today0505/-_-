@@ -7,6 +7,7 @@ from unittest.mock import Mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from place import Place  # noqa: E402
+from sample_data_provider import SampleDataProvider  # noqa: E402
 from seoul_api import SeoulAPI  # noqa: E402
 
 
