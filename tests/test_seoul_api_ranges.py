@@ -20,7 +20,7 @@ def fake(monkeypatch, weather):
         },
     }
     monkeypatch.setattr("seoul_api.requests.get", Mock(return_value=response))
-    return SeoulAPI(api_key="k").get_data(Place("강남역"))
+    return SeoulAPI(api_key="k", fallback_provider=SampleDataProvider()).get_data(Place("강남역"))
 
 
 def test_ranges_are_read(monkeypatch):

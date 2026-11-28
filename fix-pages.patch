@@ -1,0 +1,45 @@
+diff --git a/src/seoul_api.py b/src/seoul_api.py
+index 19b5664..b83a528 100644
+--- a/src/seoul_api.py
++++ b/src/seoul_api.py
+@@ -96,6 +96,19 @@ class SeoulAPI(DataProvider):
+             if temp_min is not None and temp_max is not None and temp_min > temp_max:
+                 temp_min = temp_max = None
+             forecast = weather_data.get("FCST24HOURS")
++            forecasts = forecast if isinstance(forecast, list) else [forecast]
++            if temp_min is None or temp_max is None:
++                # MIN_TEMP/MAX_TEMP가 없으면 현재 기온 + 오늘 날짜의 예보 기온으로 범위를 정한다.
++                today = "".join(ch for ch in str(weather_data.get("WEATHER_TIME") or "") if ch.isdigit())[:8]
++                temps = [weather] if weather is not None else []
++                if len(today) == 8:
++                    for item in forecasts:
++                        if isinstance(item, dict) and str(item.get("FCST_DT") or "")[:8] == today:
++                            value = self._finite_float(item.get("TEMP"))
++                            if value is not None:
++                                temps.append(value)
++                if len(temps) >= 2:
++                    temp_min, temp_max = min(temps), max(temps)
+             if isinstance(forecast, list):
+                 forecast = forecast[0] if forecast else None
+             rain_chance = None
+diff --git a/tests/test_seoul_api_ranges.py b/tests/test_seoul_api_ranges.py
+index 852222d..d62d430 100644
+--- a/tests/test_seoul_api_ranges.py
++++ b/tests/test_seoul_api_ranges.py
+@@ -7,6 +7,7 @@ from unittest.mock import Mock
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+ 
+ from place import Place  # noqa: E402
++from sample_data_provider import SampleDataProvider  # noqa: E402
+ from seoul_api import SeoulAPI  # noqa: E402
+ 
+ 
+@@ -20,7 +21,7 @@ def fake(monkeypatch, weather):
+         },
+     }
+     monkeypatch.setattr("seoul_api.requests.get", Mock(return_value=response))
+-    return SeoulAPI(api_key="k").get_data(Place("강남역"))
++    return SeoulAPI(api_key="k", fallback_provider=SampleDataProvider()).get_data(Place("강남역"))
+ 
+ 
+ def test_ranges_are_read(monkeypatch):
