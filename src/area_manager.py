@@ -1,28 +1,61 @@
-"""서울 지원 지역 목록과 지역 조회를 관리하는 모듈.
+"""서울 지원 지역 목록과 지역 조회를 관리하는 모듈."""
+import csv
+from pathlib import Path
+from place import Place
 
-TODO(담당: 김효중 / 협력: 민경환, 할리오나)
-- 지역명과 확인된 API 지역 코드로 Place 목록을 구성한다.
-- show_areas()에서 지역 목록을 번호와 함께 보여 준다.
-- get_area(index)는 유효한 번호에 Place를 반환하고, 잘못된 번호에는 None을 반환한다.
-"""
+
 class AreaManager:
+
     def __init__(self):
-        self.areas = [
-            "강남역",
-            "홍대입구",
-            "잠실",
-            "명동",
-            "서울역"
+        # 실행 위치와 무관하게 이 모듈 옆의 CSV를 읽습니다.
+        path = Path(__file__).resolve().with_name("places.csv")
+        self.areas = []
+        seen = set()
+        with path.open(encoding="utf-8-sig", newline="") as file:
+            reader = csv.DictReader(file)
+            if not reader.fieldnames or not {"area_name", "area_code"}.issubset(reader.fieldnames):
+                raise ValueError("CSV에 area_name, area_code 열이 필요합니다.")
+            for row in reader:
+                name = (row["area_name"] or "").strip()
+                code = (row["area_code"] or "").strip() or None
+                if not name or name in seen:
+                    raise ValueError(f"비어 있거나 중복된 지역명: {name}")
+                seen.add(name)
+                self.areas.append(Place(name, code))
+        if not self.areas:
+            raise ValueError("CSV 지역 목록이 비어 있습니다.")
+
+    def get_areas(self):
+        """전체 지역 목록 반환"""
+        return list(self.areas)
+
+    def search_areas(self, search_keyword):
+        """지역명으로 검색"""
+        keyword = str(search_keyword).strip().casefold()
+
+        if not keyword:
+            return self.get_areas()
+
+        return [
+            area for area in self.areas
+            if keyword in area.area_name.casefold()
         ]
 
-    def show_areas(self):
-        print("\n=== 지역 목록 ===")
+    def get_area(self, area_identifier):
 
-        for i, area in enumerate(self.areas, start=1):
-            print(f"{i}. {area}")
+        if isinstance(area_identifier, int) and not isinstance(area_identifier, bool):
+            if 1 <= area_identifier <= len(self.areas):
+                return self.areas[area_identifier - 1]
+            return None
 
-    def get_area(self, index):
-        if 1 <= index <= len(self.areas):
-            return self.areas[index - 1]
+        if isinstance(area_identifier, str):
+            value = area_identifier.strip()
+
+            for area in self.areas:
+                if area.area_name == value:
+                    return area
+
+                if area.area_code is not None and str(area.area_code) == value:
+                    return area
 
         return None

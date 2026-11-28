@@ -1,17 +1,24 @@
-"""API 또는 샘플에서 받은 도시 정보를 담는 데이터 모델.
+"""API 또는 샘플에서 받은 도시 정보를 담는 데이터 모델."""
 
-TODO(담당: 민경환 / 필드 협의: 할리오나, 원미혜)
-- 기본 필드 area_name, congestion, weather를 일관되게 저장한다.
-- API에서 제공되는 것이 확인된 항목만 팀 합의 후 추가한다.
-- 값이 없는 필드는 None을 허용해 화면에서 안전하게 표시할 수 있게 한다.
-"""
 class UrbanData:
-    def __init__(self, area_name, congestion, weather):
+    def __init__(self, area_name=None, congestion=None, weather=None, population=None,
+                 updated_at=None, traffic=None, traffic_sample=False, data_source="api",
+                 rain_chance=None, dust_status=None, *, population_min=None,
+                 population_max=None, fallback_reason=None, temp_min=None, temp_max=None):
         self.area_name = area_name
         self.congestion = congestion
         self.weather = weather
+        self.temp_min = temp_min  # 오늘 최저기온(°C), 없으면 None
+        self.temp_max = temp_max  # 오늘 최고기온(°C), 없으면 None
+        self.population = population  # 기존 호출 호환용
+        self.population_min = population_min
+        self.population_max = population_max
+        self.fallback_reason = fallback_reason
+        self.updated_at = updated_at
+        self.traffic = traffic
+        self.traffic_sample = traffic_sample
+        self.data_source = data_source
+        self.rain_chance = rain_chance
+        self.dust_status = dust_status
 
-    def display_info(self):
-        print(f"\n지역: {self.area_name}")
-        print(f"혼잡도: {self.congestion}")
-        print(f"날씨: {self.weather}")
+   
